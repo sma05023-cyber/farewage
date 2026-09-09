@@ -1,380 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>기간제 근로자 공정수당 계산기</title>
-<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orionscactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<style>
-:root {
-  --primary:#2563eb; --primary-hover:#1d4ed8; --success:#10b981; --success-hover:#059669;
-  --danger:#ef4444; --bg-color:#f8f9fa; --card-bg:#ffffff; --border:#e9ecef; --border-dark:#dee2e6;
-  --text-main:#212529; --text-muted:#6c757d;
-}
-* { margin:0; padding:0; box-sizing:border-box; font-family:"Pretendard","Malgun Gothic",sans-serif; }
-body { background-color:var(--bg-color); color:var(--text-main); padding:30px 20px; line-height:1.6; }
-.container { max-width:1000px; margin:0 auto; display:flex; flex-direction:column; gap:24px; }
-.page-header { margin:10px 0 5px 0; padding-bottom:16px; border-bottom:2px solid #e5e7eb; }
-.main-page-title { font-size:28px; font-weight:800; color:#1f2937; letter-spacing:-0.5px; display:flex; align-items:center; margin:0; }
-.main-page-title::before { content:""; display:inline-block; width:6px; height:28px; background-color:var(--primary); border-radius:4px; margin-right:12px; }
-.card { background:var(--card-bg); padding:24px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.03); border:1px solid var(--border-dark); }
-.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border); }
-.card-title { font-size:18px; font-weight:700; color:var(--text-main); display:flex; align-items:center; gap:8px; letter-spacing:-0.3px; }
-.blue-dot { width:8px; height:8px; background-color:var(--primary); border-radius:50%; display:inline-block; }
-.green-dot { width:8px; height:8px; background-color:var(--success); border-radius:50%; display:inline-block; }
-label { font-weight:600; margin-right:8px; font-size:14px; color:#495057; display:block; margin-bottom:4px; }
-.checkbox-label { display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer; font-size:14.5px; color:var(--text-main); margin-bottom:0; }
-.checkbox-label input { width:16px; height:16px; cursor:pointer; accent-color:var(--primary); }
-input[type="text"], input[type="number"], select {
-  padding:10px 12px; font-size:14.5px; border:1px solid #ced4da; border-radius:6px; outline:none;
-  transition:border-color .2s; color:var(--text-main); background:#fff; width:100%;
-}
-input[type="text"]:focus, select:focus, input[type="number"]:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,0.1); }
-button { padding:12px 20px; font-size:15px; font-weight:600; border:none; border-radius:6px; cursor:pointer; transition:all .2s ease; letter-spacing:-0.2px; }
-.btn-primary { background-color:var(--primary); color:#fff; width:100%; font-size:16px; padding:16px; }
-.btn-primary:hover { background-color:var(--primary-hover); transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,0.2); }
-.btn-add { background:#f1f3f5; color:#495057; border:1px solid #ced4da; padding:6px 12px; font-size:13px; }
-.btn-add:hover { background:#e2e6ea; color:#212529; }
-.btn-delete { background:#fff; color:var(--danger); border:1px solid #fecaca; padding:8px 12px; font-size:13.5px; }
-.btn-delete:hover { background:#fee2e2; }
-.flex-row { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
-.flex-group { flex:1; min-width:200px; }
-.dynamic-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; background:#f8f9fa; padding:12px; border-radius:8px; border:1px dashed #ced4da; }
-.row-days-badge { font-size:13px; font-weight:700; color:var(--primary); background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:8px 10px; white-space:nowrap; min-width:70px; text-align:center; }
-.instruction-panel { background-color:#ffffff; padding:24px; border-radius:12px; border:1px solid #dee2e6; margin-top:20px; }
-.instruction-panel ol { padding-left:24px; font-size:15px; color:var(--text-main); line-height:1.8; margin-bottom:0; }
-.instruction-panel li strong { color:var(--primary); }
-.instruction-blue-box { background-color:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:20px 22px; }
-.instruction-blue-box ol { margin-bottom:0; }
-.tier-table { width:100%; border-collapse:collapse; margin:12px 0 4px 0; font-size:14px; }
-.tier-table th, .tier-table td { border:1px solid #e2e8f0; padding:8px 10px; text-align:center; }
-.tier-table th { background:#dbeafe; color:#1e3a8a; font-weight:700; }
-.tier-table td { background:#ffffff; }
-.tier-table td.amount { font-weight:700; color:var(--primary); }
-.notice-subpanel { margin-top:20px; padding:18px 20px; background-color:#fef2f2; border-radius:8px; border:1px solid #fecaca; font-size:14.5px; line-height:1.7; color:#991b1b; }
-.notice-subpanel h4 { font-size:16px; font-weight:700; color:#7f1d1d; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
-.notice-subpanel ul { list-style-type:disc; padding-left:20px; margin-bottom:0; }
-.notice-subpanel ul li { margin-bottom:6px; }
-.ref-link-panel { margin-top:20px; padding-top:16px; border-top:1px solid var(--border); font-size:14px; }
-.ref-link-panel a { color:var(--primary); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
-.ref-link-panel a:hover { text-decoration:underline; color:var(--primary-hover); }
-.summary-panel { background-color:#eff6ff; border:1px solid #bfdbfe; margin-top:20px; display:none; }
-.summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
-.summary-grid div { background:#ffffff; padding:20px; border-radius:10px; text-align:center; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.02); display:flex; flex-direction:column; justify-content:center; gap:8px; font-size:14.5px; font-weight:600; color:var(--text-muted); }
-.summary-grid div span.main-stat { font-size:22px; font-weight:800; color:var(--primary); }
-.summary-footer { border-top:1px dashed #93c5fd; padding-top:24px; text-align:center; font-size:20px; font-weight:700; color:#1e3a8a; }
-.summary-footer .total-val { font-size:36px; font-weight:800; color:var(--primary); margin:0 8px; }
-.hidden { display:none !important; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기간제 근로자 공정수당 사전산정 계산기</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root { --primary:#2563eb; --primary-hover:#1d4ed8; --success:#10b981; --danger:#dc2626; --danger-dark:#b91c1c; --bg:#f8f9fa; --card:#fff; --line:#dee2e6; --line-dark:#ced4da; --text:#212529; --muted:#6c757d; }
+    * { box-sizing:border-box; } body { margin:0; padding:30px 20px; background:var(--bg); color:var(--text); font-family:Pretendard,"Malgun Gothic",sans-serif; line-height:1.6; }.container { max-width:1000px; margin:0 auto; display:flex; flex-direction:column; gap:24px; }.page-header { margin:10px 0 5px; padding-bottom:16px; border-bottom:2px solid #e5e7eb; }.main-page-title { display:flex; align-items:center; margin:0 0 7px; font-size:28px; font-weight:800; letter-spacing:-.5px; color:#1f2937; }.main-page-title::before { content:""; display:inline-block; width:6px; height:28px; margin-right:12px; border-radius:4px; background:var(--primary); }.header-subtitle { margin:0; color:var(--muted); font-size:14px; }
+    .card { padding:24px; border:1px solid var(--line-dark); border-radius:12px; background:var(--card); box-shadow:0 4px 12px rgba(0,0,0,.03); }.card-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--line); }.card-title { display:flex; align-items:center; gap:8px; margin:0; font-size:18px; font-weight:700; letter-spacing:-.3px; }.blue-dot,.green-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }.blue-dot{background:var(--primary)}.green-dot{background:var(--success)}.badge { display:inline-block; padding:4px 9px; border:1px solid #bfdbfe; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-size:12px; font-weight:800; white-space:nowrap; }
+    .flex-row { display:flex; flex-wrap:wrap; align-items:flex-start; gap:20px; }.flex-group { flex:1; min-width:200px; } label { display:block; margin-bottom:4px; font-size:14px; font-weight:600; color:#495057; }.optional { color:var(--muted); font-weight:400; } input,select,button { font:inherit; } input[type="text"],input[type="number"],select { width:100%; padding:10px 12px; border:1px solid #ced4da; border-radius:6px; outline:none; color:var(--text); background:#fff; font-size:14.5px; transition:border-color .2s,box-shadow .2s; } input:focus,select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.1); } input.invalid,select.invalid { border-color:var(--danger); background:#fff7f7; }.field-error { min-height:17px; margin:4px 0 0; color:var(--danger-dark); font-size:12px; }.help { margin:4px 0 0; color:var(--muted); font-size:12px; }
+    .date-box { display:flex; align-items:center; gap:4px; width:100%; min-height:43px; padding:6px 8px; border:1px solid #ced4da; border-radius:6px; background:#fff; transition:border-color .2s,box-shadow .2s; }.date-box:focus-within { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.1); }.date-box.invalid { border-color:var(--danger); background:#fff7f7; }.date-box input { min-width:0; border:0; outline:0; box-shadow:none!important; padding:3px 2px; background:transparent; text-align:center; font-variant-numeric:tabular-nums; }.date-box .year { width:4.2em; }.date-box .month,.date-box .day { width:2.4em; }.date-box .slash { color:#9ca3af; user-select:none; }
+    .checkbox-label { display:flex; align-items:center; gap:8px; margin:0; color:var(--text); font-size:14.5px; font-weight:600; cursor:pointer; }.checkbox-label input { width:16px; height:16px; margin:0; accent-color:var(--primary); cursor:pointer; } button { padding:10px 14px; border:0; border-radius:6px; font-weight:700; cursor:pointer; transition:.2s; }.btn-primary { width:100%; padding:16px; background:var(--primary); color:#fff; font-size:16px; }.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.2)}.btn-add { padding:7px 12px; border:1px solid #ced4da; background:#f1f3f5; color:#495057; font-size:13px; }.btn-add:hover{background:#e2e6ea;color:#212529}.btn-delete { padding:8px 11px; border:1px solid #fecaca; background:#fff; color:var(--danger); font-size:13px; }.btn-delete:hover{background:#fee2e2}.btn-outline { padding:9px 13px; border:1px solid #ced4da; background:#fff; color:#334155; font-size:13px; }.btn-outline:hover{background:#f8fafc}
+    .dynamic-row { display:grid; grid-template-columns:76px minmax(250px,1fr) 125px auto; align-items:center; gap:10px; margin-bottom:10px; padding:12px; border:1px dashed #ced4da; border-radius:8px; background:#f8f9fa; }.row-days-badge { min-width:76px; padding:8px 7px; border:1px solid #bfdbfe; border-radius:6px; background:#eff6ff; color:var(--primary); text-align:center; white-space:nowrap; font-size:13px; font-weight:800; }.period-inputs { display:grid; grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr); align-items:center; gap:5px; }.period-separator { color:#adb5bd; text-align:center; }.hours-input { width:100%; }.hidden { display:none!important; }
+    .previous-list { display:flex; flex-direction:column; gap:14px; }.previous-card { position:relative; padding:18px; border:1px dashed #ced4da; border-radius:9px; background:#f8f9fa; }.previous-card-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }.previous-card-title { margin:0; color:#1e3a8a; font-size:14px; font-weight:800; }.previous-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; align-items:start; }.previous-grid .flex-group { min-width:0; }.previous-grid .previous-extra { grid-column:1 / -1; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }.previous-original-note { margin:0; color:var(--muted); font-size:12px; }.previous-grid .field-control { min-height:43px; }.previous-grid .field-help-slot { min-height:17px; margin:4px 0 0; font-size:12px; color:var(--muted); }.previous-grid .field-error { min-height:17px; margin:4px 0 0; }
+    .alert { margin:0; padding:14px 16px; border-radius:9px; font-size:14px; }.alert ul{margin:6px 0 0;padding-left:20px}.alert li{margin:3px 0}.alert.error{border:1px solid #fecaca;background:#fff1f2;color:#9f1239}.alert.warn{border:1px solid #fde68a;background:#fffbeb;color:#854d0e}.alert.success{border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46}
+    .summary-panel { display:none; border:1px solid #bfdbfe; background:#eff6ff; }.summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }.summary-grid div { display:flex; flex-direction:column; justify-content:center; gap:7px; min-height:104px; padding:16px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; color:var(--muted); text-align:center; font-size:13.5px; font-weight:600; }.summary-grid .main-stat { color:var(--primary); font-size:21px; font-weight:800; }.formula-box { padding:17px; border:1px dashed #93c5fd; border-radius:10px; background:#fff; color:#1e3a8a; }.formula-box h3{margin:0 0 8px;font-size:15px}.formula-text{margin:0;color:#1e3a8a;font-size:17px;font-weight:800;word-break:keep-all}.formula-sub{margin:8px 0 0;color:#64748b;font-size:12px}.detail-table,.tier-table { width:100%; margin-top:16px; border-collapse:collapse; font-size:13px; }.detail-table th,.detail-table td,.tier-table th,.tier-table td{padding:8px 10px;border:1px solid #e2e8f0;text-align:left;vertical-align:top}.detail-table th{width:180px;background:#f8fafc;color:#334155}.tier-table th{background:#dbeafe;color:#1e3a8a;text-align:center}.tier-table td{text-align:center}.tier-table td.amount{color:var(--primary);font-weight:700}
+    .instruction-panel { padding:24px; border:1px solid #dee2e6; border-radius:12px; background:#fff; }.instruction-blue-box{padding:20px 22px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff}.instruction-blue-box ol{margin:0;padding-left:22px}.instruction-blue-box li{margin-bottom:8px}.notice-subpanel{margin-top:20px;padding:18px 20px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:14.5px;line-height:1.7}.notice-subpanel h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:#7f1d1d;font-size:16px}.notice-subpanel ul{margin:0;padding-left:20px}.notice-subpanel li{margin-bottom:6px}.ref-link-panel{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}.ref-link-panel a{display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-weight:600;text-decoration:none}.ref-link-panel a:hover{color:var(--primary-hover);text-decoration:underline}.button-row { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+    @media (max-width:820px){body{padding:18px 12px}.card,.instruction-panel{padding:17px}.summary-grid{grid-template-columns:repeat(2,1fr)}.dynamic-row{display:flex;flex-wrap:wrap}.row-days-badge{flex:0 0 76px}.period-inputs{flex:1 1 280px}.hours-input{flex:1 1 130px}.btn-delete{flex:0 0 auto}.previous-grid{grid-template-columns:1fr}.previous-grid .previous-extra{grid-column:auto}.detail-table th{width:36%}}
+    @media print{body{padding:0;background:#fff}.container{gap:12px;max-width:none}.no-print,#validationBox,.btn-primary{display:none!important}.card,.instruction-panel{box-shadow:none;break-inside:avoid}.summary-panel{display:block!important}.page-header{margin-top:0}}
+  </style>
 </head>
 <body>
-<div class="container">
-
-  <div class="page-header">
-    <h1 class="main-page-title">기간제 근로자 공정수당 계산기</h1>
-  </div>
-
-  <!-- 1단계 -->
-  <div class="card">
-    <div class="card-header">
-      <h2 class="card-title"><span class="blue-dot"></span>[1단계] 기본 및 당해 계약 정보</h2>
-    </div>
-    <div class="flex-row" style="margin-bottom:20px;">
-      <div class="flex-group"><label>이름</label><input type="text" id="iname" placeholder="이름"></div>
-      <div class="flex-group"><label>직종</label><input type="text" id="ijob" placeholder="직종"></div>
-    </div>
-    <div class="flex-row">
-      <div class="flex-group"><label>근로계약 시작일</label><input type="text" id="istart" class="date-mask" placeholder="YYYY-MM-DD" maxlength="10"></div>
-      <div class="flex-group"><label>근로계약 종료일 (퇴직 시점)</label><input type="text" id="iend" class="date-mask" placeholder="YYYY-MM-DD" maxlength="10"></div>
-    </div>
-  </div>
-
-  <!-- 2단계 -->
-  <div class="card">
-    <div class="card-header">
-      <h2 class="card-title"><span class="green-dot"></span>[2단계] 주 소정근로시간</h2>
-    </div>
-    <label class="checkbox-label" style="margin-bottom:16px;">
-      <input type="checkbox" id="chkmultihours">계약기간 중 주 소정근로시간 변동 여부
-    </label>
-
-    <div id="panel-single-hours">
-      <div class="flex-group" style="max-width:300px;">
-        <label>주 소정근로시간 (시간)</label>
-        <input type="number" id="ihourssingle" placeholder="예: 40" value="40" max="40" min="1">
-      </div>
-    </div>
-
-    <div id="panel-multi-hours" class="hidden">
-      <div id="hourslist">
-        <div class="dynamic-row work-row">
-          <span class="row-days-badge" data-role="row-days">총 0일</span>
-          <input type="text" class="mhstart date-mask" placeholder="YYYY-MM-DD" maxlength="10" title="시작일">
-          <span style="color:#adb5bd;">~</span>
-          <input type="text" class="mhend date-mask" placeholder="YYYY-MM-DD" maxlength="10" title="종료일">
-          <input type="number" class="mhhours" placeholder="주 소정근로시간 예: 40" style="width:150px;">
-          <button class="btn-delete" onclick="this.parentElement.remove()">삭제</button>
-        </div>
-      </div>
-      <button class="btn-add" onclick="addHourRow()" style="margin-top:10px;">+ 기간 추가</button>
-    </div>
-  </div>
-
-  <!-- 3단계 -->
-  <div class="card">
-    <div class="card-header">
-      <h2 class="card-title"><span class="green-dot"></span>[3단계] 연내(1.1~12.31) 동일기관 근무 이력</h2>
-    </div>
-    <label class="checkbox-label" style="margin-bottom:16px;">
-      <input type="checkbox" id="chkprevwork">이전 근무 이력 있음
-    </label>
-
-    <div id="panel-prev-work" class="hidden">
-      <div class="flex-row" style="margin-bottom:20px;">
-        <div class="flex-group"><label>이전 근로계약 시작일</label><input type="text" id="iprevstart" class="date-mask" placeholder="YYYY-MM-DD" maxlength="10"></div>
-        <div class="flex-group"><label>이전 근로계약 종료일</label><input type="text" id="iprevend" class="date-mask" placeholder="YYYY-MM-DD" maxlength="10"></div>
-      </div>
-      <div class="flex-group" style="max-width:300px;">
-        <label>기지급받은 공정수당 금액 (원)</label>
-        <input type="number" id="iprevamount" placeholder="예: 382000" value="0" min="0">
-      </div>
-    </div>
-  </div>
-
-  <!-- 계산 버튼 -->
-  <div>
-    <button class="btn-primary" onclick="calculateAllowance()">공정수당 산출하기</button>
-  </div>
-
-  <!-- 결과 -->
-  <div class="card summary-panel" id="summaryPanel">
-    <div class="summary-grid">
-      <div>적용 대상 개월 수<span id="resmonths" class="main-stat">0개월</span></div>
-      <div>평균 주 소정근로시간<span id="reshours" class="main-stat">0시간</span></div>
-      <div>기지급액 공제<span id="resdeduct" class="main-stat" style="color:var(--text-main);">0원</span></div>
-    </div>
-    <div class="summary-footer">최종 공정수당 지급액 <span class="total-val" id="resfinalamount">0</span>원</div>
-  </div>
-
-  <!-- 사용설명서 -->
-  <div class="card instruction-panel">
-    <div class="card-header" style="margin-bottom:16px; padding-bottom:12px;">
-      <h2 class="card-title"><span class="blue-dot"></span>사용설명서 및 유의사항</h2>
-    </div>
-
-    <div class="instruction-blue-box">
-    <ol>
-      <li><strong>계약 정보 입력:</strong> 시작일과 종료일(퇴직 시점)을 입력합니다. 퇴직 시점이 2027년 1월 1일 이후인 경우부터 적용됩니다.</li>
-      <li><strong>소정근로시간 입력:</strong> 계약 중 근로시간이 변동된 경우 체크박스를 선택하여 기간별로 나누어 입력합니다.</li>
-      <li><strong>연내 합산 적용:</strong> 연내(1.1~12.31) 동일 기관에서 다시 근로한 경우, 전체 일수를 합산하여 계산합니다.</li>
-      <li><strong>단기 근무자:</strong> 1개월 미만 단기 근무자는 1~2개월 구간(382,000원)을 퇴직월의 총 일수를 기준으로 일할 계산합니다.</li>
-        <table class="tier-table">
-          <thead>
-            <tr><th>적용 개월 수 구간</th><th>기준 금액(40시간 기준)</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>1~2개월</td><td class="amount">382,000원</td></tr>
-            <tr><td>3~4개월</td><td class="amount">846,000원</td></tr>
-            <tr><td>5~6개월</td><td class="amount">1,260,000원</td></tr>
-            <tr><td>7~8개월</td><td class="amount">1,622,000원</td></tr>
-            <tr><td>9~10개월</td><td class="amount">2,055,000원</td></tr>
-            <tr><td>11개월 이상</td><td class="amount">2,488,000원</td></tr>
-          </tbody>
-        </table>
-      </li>
-    </ol>
-    </div>
-
-    <div class="notice-subpanel">
-      <h4>⚠ 공정수당 지급 예외 대상</h4>
-      <ul>
-        <li>계속근로기간 <strong>1년 이상</strong>인 자 (퇴직금 지급 대상이 되므로, 중도 퇴사자 포함하여 공정수당 미지급)</li>
-        <li><strong>실업·복지대책</strong> 차원에서 제공하는 경과적 일자리 및 직접일자리사업 참여자</li>
-        <li><strong>기간제 교원</strong> 등 다른 법령에서 보수 및 수당 등을 달리 정하고 있는 자</li>
-      </ul>
-    </div>
-
-    <div class="ref-link-panel">
-      <a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19458" target="_blank" rel="noopener noreferrer">🔗 공공부문 비정규직 처우개선 가이드라인</a>
-    </div>
-  </div>
-
-</div>
-
-<script>
-// ---------------------------------------------------- 날짜 자동 하이픈 ----------------------------------------------------
-document.addEventListener('input', function(e){
-  if (e.target.classList.contains('date-mask')) {
-    let val = e.target.value.replace(/[^0-9]/g, '');
-    let res = '';
-    if (val.length <= 4) res = val;
-    else if (val.length <= 6) res = val.substring(0,4) + '-' + val.substring(4);
-    else res = val.substring(0,4) + '-' + val.substring(4,6) + '-' + val.substring(6,8);
-    e.target.value = res;
-  }
-  // 근무시간 변경 구간의 총 일수 배지 갱신
-  if (e.target.classList.contains('mhstart') || e.target.classList.contains('mhend')) {
-    updateRowDays(e.target.closest('.work-row'));
-  }
-});
-
-// ---------------------------------------------------- UI 토글 ----------------------------------------------------
-document.getElementById('chkmultihours').addEventListener('change', function(e){
-  if (e.target.checked) {
-    document.getElementById('panel-single-hours').classList.add('hidden');
-    document.getElementById('panel-multi-hours').classList.remove('hidden');
-    document.querySelectorAll('.work-row').forEach(updateRowDays);
-  } else {
-    document.getElementById('panel-single-hours').classList.remove('hidden');
-    document.getElementById('panel-multi-hours').classList.add('hidden');
-  }
-});
-
-document.getElementById('chkprevwork').addEventListener('change', function(e){
-  if (e.target.checked) document.getElementById('panel-prev-work').classList.remove('hidden');
-  else document.getElementById('panel-prev-work').classList.add('hidden');
-});
-
-// ---------------------------------------------------- 근로시간 구간 행 추가 ----------------------------------------------------
-function addHourRow(){
-  const list = document.getElementById('hourslist');
-  const row = document.createElement('div');
-  row.className = 'dynamic-row work-row';
-  row.innerHTML = `
-    <span class="row-days-badge" data-role="row-days">총 0일</span>
-    <input type="text" class="mhstart date-mask" placeholder="YYYY-MM-DD" maxlength="10" title="시작일">
-    <span style="color:#adb5bd;">~</span>
-    <input type="text" class="mhend date-mask" placeholder="YYYY-MM-DD" maxlength="10" title="종료일">
-    <input type="number" class="mhhours" placeholder="주 소정근로시간 예: 40" style="width:150px;">
-    <button class="btn-delete" onclick="this.parentElement.remove()">삭제</button>
-  `;
-  list.appendChild(row);
-}
-
-// ---------------------------------------------------- 구간별 총 일수 배지 갱신 ----------------------------------------------------
-function updateRowDays(row){
-  if (!row) return;
-  const badge = row.querySelector('[data-role="row-days"]');
-  const s = row.querySelector('.mhstart')?.value;
-  const e = row.querySelector('.mhend')?.value;
-  if (!badge) return;
-  if (s && e && s.length === 10 && e.length === 10) {
-    const d = getDaysDiff(s, e);
-    badge.innerText = (d > 0) ? `총 ${d}일` : '총 0일';
-  } else {
-    badge.innerText = '총 0일';
-  }
-}
-
-// ---------------------------------------------------- 날짜 차이(양끝 포함) ----------------------------------------------------
-function getDaysDiff(d1, d2){
-  const timeDiff = new Date(d2).getTime() - new Date(d1).getTime();
-  return Math.floor(timeDiff / (1000*3600*24)) + 1;
-}
-
-// ---------------------------------------------------- 공정수당 계산 ----------------------------------------------------
-function calculateAllowance(){
-  const summaryPanel = document.getElementById('summaryPanel');
-  summaryPanel.style.display = 'none';
-
-  const startDate = document.getElementById('istart').value;
-  const endDate = document.getElementById('iend').value;
-
-  // 1. 기본 유효성 및 2027.1.1 이후 적용 체크
-  if (startDate.length !== 10 || endDate.length !== 10) {
-    alert('시작일과 종료일을 YYYY-MM-DD 형식으로 입력해주세요.');
-    return;
-  }
-  if (new Date(endDate) < new Date('2027-01-01')) {
-    alert('공정수당은 퇴직 시점이 2027년 1월 1일 이후인 경우부터 적용됩니다.');
-    return;
-  }
-
-  // 2. 평균 주 소정근로시간 산정
-  let avgHours = 0;
-  const isMultiHours = document.getElementById('chkmultihours').checked;
-  if (isMultiHours) {
-    let totalDaysForAvg = 0;
-    let weightedHours = 0;
-    const starts = document.querySelectorAll('.mhstart');
-    const ends = document.querySelectorAll('.mhend');
-    const hours = document.querySelectorAll('.mhhours');
-    for (let i=0; i<starts.length; i++){
-      if (starts[i].value && ends[i].value && hours[i].value){
-        let d = getDaysDiff(starts[i].value, ends[i].value);
-        if (d > 0){
-          totalDaysForAvg += d;
-          weightedHours += d * parseFloat(hours[i].value);
-        }
-      }
-    }
-    if (totalDaysForAvg === 0){
-      alert('근무시간 변동 구간의 날짜와 시간을 올바르게 입력해주세요.');
-      return;
-    }
-    avgHours = weightedHours / totalDaysForAvg;
-  } else {
-    avgHours = parseFloat(document.getElementById('ihourssingle').value) || 0;
-  }
-
-  // 3. 적용 개월 수 산정(연내 이전 근무 합산 여부)
-  const isPrevWork = document.getElementById('chkprevwork').checked;
-  let currentDays = getDaysDiff(startDate, endDate);
-  let totalMonths = 0;
-  let isLessThanOneMonth = false;
-
-  if (isPrevWork){
-    const pStart = document.getElementById('iprevstart').value;
-    const pEnd = document.getElementById('iprevend').value;
-    if (pStart.length !== 10 || pEnd.length !== 10){
-      alert('이전 근로계약 시작일/종료일을 YYYY-MM-DD 형식으로 입력해주세요.');
-      return;
-    }
-    let prevDays = getDaysDiff(pStart, pEnd);
-    let totalDays = currentDays + prevDays;
-    totalMonths = Math.floor(totalDays / 30);
-  } else {
-    let sd = new Date(startDate);
-    let ed = new Date(endDate);
-    totalMonths = (ed.getFullYear() - sd.getFullYear()) * 12 + (ed.getMonth() - sd.getMonth());
-    if (ed.getDate() < sd.getDate() - 1) totalMonths--;
-    if (totalMonths < 1) isLessThanOneMonth = true;
-  }
-
-  // 4. 개월 수 구간별 기준액(baseAmount) 산정 - 사용설명서 표와 동일
-  let baseAmount = 0;
-  if (totalMonths >= 11) baseAmount = 2488000;
-  else if (totalMonths >= 9) baseAmount = 2055000;
-  else if (totalMonths >= 7) baseAmount = 1622000;
-  else if (totalMonths >= 5) baseAmount = 1260000;
-  else if (totalMonths >= 3) baseAmount = 846000;
-  else baseAmount = 382000;
-
-  // 5. 지급액 계산(1개월 미만은 퇴직월 총 일수 기준 일할계산)
-  let calculatedAmount = 0;
-  if (!isPrevWork && isLessThanOneMonth){
-    let ed = new Date(endDate);
-    let daysInMonth = new Date(ed.getFullYear(), ed.getMonth()+1, 0).getDate();
-    calculatedAmount = (382000 / daysInMonth) * currentDays * (avgHours/40);
-  } else {
-    calculatedAmount = baseAmount * (avgHours/40);
-  }
-
-  // 6. 기지급액 공제
-  let prevPaid = 0;
-  if (isPrevWork) prevPaid = parseFloat(document.getElementById('iprevamount').value) || 0;
-  // 근로기준법상 임금 전액지급 원칙: 원 단위는 근로자에게 유리하게 올림(절상) 처리
-  let finalAmount = Math.ceil(calculatedAmount - prevPaid);
-  if (finalAmount < 0) finalAmount = 0;
-
-  // 7. 결과 표시
-  let monthText = (isLessThanOneMonth && !isPrevWork) ? '1개월 미만' : `${totalMonths}개월`;
-  document.getElementById('resmonths').innerText = monthText;
-  document.getElementById('reshours').innerText = avgHours.toFixed(1) + '시간';
-  document.getElementById('resdeduct').innerText = '- ' + prevPaid.toLocaleString() + '원';
-  document.getElementById('resfinalamount').innerText = finalAmount.toLocaleString();
-  summaryPanel.style.display = 'block';
-}
-</script>
+  <main class="container">
+    <header class="page-header"><h1 class="main-page-title">기간제 근로자 공정수당 계산기</h1><p class="header-subtitle">2027년 공공부문 비정규직 처우개선 가이드라인 기준의 사전산정·검산 도구입니다.</p></header>
+    <section class="card"><div class="card-header"><h2 class="card-title"><span class="blue-dot"></span>1. 기본 및 당해 계약 정보</h2><span class="badge">기본 입력</span></div><div class="flex-row" style="margin-bottom:20px"><div class="flex-group"><label for="employeeName">이름 <span class="optional">(선택)</span></label><input type="text" id="employeeName" placeholder="" autocomplete="off"></div><div class="flex-group"><label for="jobTitle">직종 <span class="optional">(선택)</span></label><input type="text" id="jobTitle" placeholder="" autocomplete="off"></div></div><div class="flex-row"><div class="flex-group"><label>근로계약 시작일</label><div class="date-box" id="contractStartBox"><input class="year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="시작일 연도"><span class="slash">-</span><input class="month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="시작일 월"><span class="slash">-</span><input class="day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="시작일 일"></div><p class="field-error" data-error-for="contractStart"></p></div><div class="flex-group"><label>근로계약 종료일 <span class="optional">(퇴직 시점)</span></label><div class="date-box" id="contractEndBox"><input class="year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="종료일 연도"><span class="slash">-</span><input class="month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="종료일 월"><span class="slash">-</span><input class="day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="종료일 일"></div><p class="field-error" data-error-for="contractEnd"></p></div></div></section>
+    <section class="card"><div class="card-header"><h2 class="card-title"><span class="green-dot"></span>2. 주 소정근로시간</h2><span class="badge">시간 비례</span></div><label class="checkbox-label" style="margin-bottom:16px"><input type="checkbox" id="multiHours"> 계약기간 중 주 소정근로시간 변동 여부</label><div id="singleHoursPanel"><div class="flex-group" style="max-width:300px"><label for="singleHours">주 소정근로시간</label><input type="number" id="singleHours" min="0.1" max="40" step="0.1" value="40"><p class="help">0 초과 40시간 이하로 입력합니다.</p><p class="field-error" data-error-for="singleHours"></p></div></div><div id="multiHoursPanel" class="hidden"><div id="hourRows"></div><button type="button" class="btn-add no-print" id="addHourRow">+ 기간 추가</button><p class="help">각 행의 왼쪽에 해당 기간의 총 일수가 표시됩니다. 입력 기간은 계약 전체를 빠짐없이 덮어야 합니다.</p></div></section>
+    <section class="card"><div class="card-header"><h2 class="card-title"><span class="green-dot"></span>3. 연내(1.1~12.31) 동일기관 근무 이력</h2><span class="badge">선택 입력</span></div><label class="checkbox-label" style="margin-bottom:16px"><input type="checkbox" id="hasPrevious"> 이전 근무 이력 있음</label><div id="previousPanel" class="hidden"><div id="previousList" class="previous-list"></div><div class="button-row no-print"><button type="button" class="btn-add" id="addPreviousRow">+ 기간 추가</button></div><p class="help" style="margin:10px 0 0">각 이전 근무 이력은 별도로 입력합니다. 동일 기관이 아닌 이력은 합산 대상에서 제외됩니다.</p></div></section>
+    <div id="validationBox" class="hidden"></div><button type="button" class="btn-primary no-print" id="calculateButton">공정수당 산출하기</button>
+    <section class="card summary-panel" id="summaryPanel"><div class="card-header"><h2 class="card-title"><span class="blue-dot"></span>산정 결과</h2><span class="badge">사전산정 결과</span></div><div id="resultWarnings"></div><div class="summary-grid"><div><span>합산 실제 근무일수</span><span class="main-stat" id="resultDays">0일</span></div><div><span>적용 대상 개월 수</span><span class="main-stat" id="resultMonths">0개월</span></div><div><span>평균 주 소정근로시간</span><span class="main-stat" id="resultHours">0시간</span></div><div><span>최종 공정수당 지급액</span><span class="main-stat" id="resultAmount">0원</span></div></div><div class="formula-box"><h3>산정식</h3><p class="formula-text" id="formulaText">-</p><p class="formula-sub" id="formulaSupplement"></p></div><table class="detail-table"><tbody id="detailBody"></tbody></table><div class="button-row no-print"><button type="button" class="btn-outline" id="copyResult">산정내역 복사</button><button type="button" class="btn-outline" id="downloadCsv">CSV 다운로드</button><button type="button" class="btn-outline" onclick="window.print()">인쇄</button></div></section>
+    <section class="instruction-panel"><div class="card-header" style="margin-bottom:16px;padding-bottom:12px"><h2 class="card-title"><span class="blue-dot"></span>사용설명서 및 유의사항</h2></div><div class="instruction-blue-box"><ol><li><strong>계약 정보 입력:</strong> 날짜는 <strong>YYYY-MM-DD</strong> 순으로 입력합니다. 연도 4자리를 입력하면 월 칸으로, 월·일 2자리를 입력하면 다음 칸으로 자동 이동합니다. 퇴직 시점이 2027년 1월 1일 이후인 경우부터 산정합니다.</li><li><strong>소정근로시간 입력:</strong> 계약 중 근로시간이 변동된 경우 체크박스를 선택하여 기간별로 나누어 입력합니다. 각 행 왼쪽의 <strong>총 일수</strong>를 확인하고, 입력 기간이 계약 전체를 빠짐없이 덮도록 입력하세요.</li><li><strong>이전 근무 이력:</strong> 이전 근무 이력이 여러 건이면 <strong>+ 기간 추가</strong>를 눌러 같은 양식으로 입력합니다. 각 이력의 시작일·종료일, 주 소정근로시간, 기지급액을 입력하세요.</li><li><strong>단기 근무자:</strong> 이전 이력 없이 1개월 미만인 경우, 1~2개월 구간(382,000원)을 퇴직월의 총 일수를 기준으로 일할 계산합니다.</li><li><strong>최종 확인:</strong> 결과는 사전산정·검산용입니다. 지급 전 대상자 요건, 계속근로기간, 퇴직금 및 소관기관 세부지침을 반드시 확인하세요.</li></ol></div><table class="tier-table"><thead><tr><th>적용 개월 수</th><th>기준 금액(40시간 기준)</th></tr></thead><tbody><tr><td>1~2개월</td><td class="amount">382,000원</td></tr><tr><td>3~4개월</td><td class="amount">846,000원</td></tr><tr><td>5~6개월</td><td class="amount">1,260,000원</td></tr><tr><td>7~8개월</td><td class="amount">1,622,000원</td></tr><tr><td>9~10개월</td><td class="amount">2,055,000원</td></tr><tr><td>11개월 이상 1년 미만</td><td class="amount">2,488,000원</td></tr></tbody></table><div class="notice-subpanel"><h4>⚠ 공정수당 지급 전 확인 대상</h4><ul><li><strong>계속근로기간 1년 이상</strong> 또는 퇴직금 지급 대상 가능성이 있는 사람: 계약의 연속성·공백의 성격 등을 포함해 별도 확인</li><li><strong>실업·복지대책 차원의 경과적 일자리 및 직접일자리사업</strong> 참여자</li><li><strong>기간제 교원</strong> 등 다른 법령에서 보수·수당을 달리 정하고 있는 사람</li><li>본 계산기는 대상자 여부와 계속근로 여부를 법률적으로 자동 확정하지 않으며, 경고와 사전검토 정보를 제공합니다.</li></ul></div><div class="ref-link-panel"><a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19458" target="_blank" rel="noopener noreferrer">↗ 고용노동부 「공공부문 비정규직 처우개선 대책」 안내 보기</a></div></section>
+  </main>
+  <script>
+    const RULES={effectiveDate:'2027-01-01',standardWeeklyHours:40,tiers:[{min:1,max:2,amount:382000,label:'1~2개월'},{min:3,max:4,amount:846000,label:'3~4개월'},{min:5,max:6,amount:1260000,label:'5~6개월'},{min:7,max:8,amount:1622000,label:'7~8개월'},{min:9,max:10,amount:2055000,label:'9~10개월'},{min:11,max:11,amount:2488000,label:'11개월 이상 1년 미만'}]};
+    let lastResult=null;const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)],won=n=>`${Math.round(n).toLocaleString('ko-KR')}원`,num=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
+    function makeDateGroup(value=''){const[y='',m='',d='']=value.split('-');const box=document.createElement('div');box.className='date-box';box.innerHTML=`<input class="year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="연도" value="${y}"><span class="slash">-</span><input class="month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="월" value="${m}"><span class="slash">-</span><input class="day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="일" value="${d}">`;bindDateGroup(box);return box;}function bindDateGroup(box){const inputs=$$('input',box);inputs.forEach((input,index)=>{input.addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');if((index===0&&e.target.value.length===4)||(index>0&&e.target.value.length===2)){if(inputs[index+1])inputs[index+1].focus();}updateBadges();});input.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!e.target.value&&index>0)inputs[index-1].focus();});});}function dateValue(box){if(!box)return'';const y=$('.year',box).value,m=$('.month',box).value,d=$('.day',box).value;if(!y&&!m&&!d)return'';return `${y.padStart(4,'0')}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;}function parseDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;const[y,m,d]=v.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d?x:null;}function day(v){const d=parseDate(v);return d?Math.floor(d.getTime()/86400000):NaN;}function days(s,e){return day(e)-day(s)+1;}function daysInMonth(v){const d=parseDate(v);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();}
+    function clearErrors(){$$('.field-error').forEach(x=>x.textContent='');$$('input,select,.date-box').forEach(x=>x.classList.remove('invalid'));$('#validationBox').className='hidden';$('#validationBox').innerHTML='';}function showErrors(list){const box=$('#validationBox');box.className='alert error';box.innerHTML=`<strong>입력 내용을 확인하세요.</strong><ul>${[...new Set(list)].map(x=>`<li>${x}</li>`).join('')}</ul>`;box.scrollIntoView({behavior:'smooth',block:'center'});}
+    function updateBadges(){$$('.hour-entry').forEach(row=>{const d=days(dateValue($('.hour-start',row)),dateValue($('.hour-end',row)));$('.row-days-badge',row).textContent=Number.isFinite(d)&&d>0?`총 ${d}일`:'총 0일';});}
+    function addHourRow(data={}){const row=document.createElement('div');row.className='dynamic-row hour-entry';const s=makeDateGroup(data.start||''),e=makeDateGroup(data.end||'');s.classList.add('hour-start');e.classList.add('hour-end');row.innerHTML='<span class="row-days-badge">총 0일</span><div class="period-inputs"></div><input type="number" class="hours-input hour-value" min="0.1" max="40" step="0.1" value="'+(data.hours??40)+'" title="주 소정근로시간"><button type="button" class="btn-delete no-print">삭제</button>';$('.period-inputs',row).append(s,Object.assign(document.createElement('span'),{className:'period-separator',textContent:'~'}),e);$('.btn-delete',row).addEventListener('click',()=>{if($$('.hour-entry').length===1){$$('input',row).forEach(i=>{if(i.type==='number')i.value='40';else i.value='';});}else row.remove();updateBadges();});$('.hour-value',row).addEventListener('input',updateBadges);$('#hourRows').append(row);updateBadges();}
+    function previousCardTitle(card,index){$('.previous-card-title',card).textContent=`이전 근무 이력 ${index}`;}
+    function renumberPreviousCards(){$$('.previous-card').forEach((card,index)=>previousCardTitle(card,index+1));}
+    function addPreviousCard(data={}){const card=document.createElement('div');card.className='previous-card';card.innerHTML='<div class="previous-card-header"><h3 class="previous-card-title">이전 근무 이력</h3><button type="button" class="btn-delete no-print">삭제</button></div><div class="previous-grid"><div class="flex-group"><label>이전 근로계약 시작일</label><div class="field-control previous-start"></div><p class="field-error"></p></div><div class="flex-group"><label>이전 근로계약 종료일</label><div class="field-control previous-end"></div><p class="field-error"></p></div><div class="flex-group"><label>기지급받은 공정수당 금액 (원)</label><input class="field-control previous-paid" type="number" min="0" step="1"><p class="field-help-slot">&nbsp;</p><p class="field-error"></p></div><div class="flex-group"><label>이전 계약 주 소정근로시간</label><input class="field-control previous-hours" type="number" min="0.1" max="40" step="0.1"><p class="field-help-slot">평균시간 산정이 필요한 경우 입력합니다.</p><p class="field-error"></p></div><div class="previous-extra"><label class="checkbox-label"><input type="checkbox" class="previous-same-org" checked> 동일 기관 근무 이력임</label><span class="previous-original-note">동일 기관이 아닌 경우 합산 대상에서 제외됩니다.</span></div></div>';
+      const start=makeDateGroup(data.start||''),end=makeDateGroup(data.end||'');$('.previous-start',card).append(start);$('.previous-end',card).append(end);$('.previous-paid',card).value=data.paid??0;$('.previous-hours',card).value=data.hours??40;$('.previous-same-org',card).checked=data.sameOrg!==false;$('.btn-delete',card).addEventListener('click',()=>{card.remove();renumberPreviousCards();if(!$('.previous-card'))addPreviousCard();});$('#previousList').append(card);renumberPreviousCards();}
+    function syncPanels(){$('#singleHoursPanel').classList.toggle('hidden',$('#multiHours').checked);$('#multiHoursPanel').classList.toggle('hidden',!$('#multiHours').checked);$('#previousPanel').classList.toggle('hidden',!$('#hasPrevious').checked);if($('#hasPrevious').checked&&!$('.previous-card'))addPreviousCard();}function overlaps(a,b){return day(a.start)<=day(b.end)&&day(b.start)<=day(a.end);}function validatePeriods(ps,label,errors){ps.forEach((p,i)=>{if(!parseDate(p.start)||!parseDate(p.end))errors.push(`${label} ${i+1}: 시작일과 종료일을 모두 입력하세요.`);else if(day(p.start)>day(p.end))errors.push(`${label} ${i+1}: 시작일이 종료일보다 늦습니다.`);});const valid=ps.filter(p=>parseDate(p.start)&&parseDate(p.end)&&day(p.start)<=day(p.end)).sort((a,b)=>day(a.start)-day(b.start));for(let i=1;i<valid.length;i++)if(overlaps(valid[i-1],valid[i]))errors.push(`${label}: ${valid[i-1].start}~${valid[i-1].end}와 ${valid[i].start}~${valid[i].end}가 겹칩니다.`);return valid;}
+    function collectPrevious(){if(!$('#hasPrevious').checked)return[];return $$('.previous-card').map((card,index)=>({id:index+1,start:dateValue($('.previous-start .date-box',card)),end:dateValue($('.previous-end .date-box',card)),hours:Number($('.previous-hours',card).value),paid:Number($('.previous-paid',card).value||0),sameOrg:$('.previous-same-org',card).checked}));}
+    function calculate(){clearErrors();$('#summaryPanel').style.display='none';const errors=[],contract={start:dateValue($('#contractStartBox')),end:dateValue($('#contractEndBox'))};if(!parseDate(contract.start))errors.push('당해 계약 시작일을 YYYY-MM-DD 형식의 유효한 날짜로 입력하세요.');if(!parseDate(contract.end))errors.push('당해 계약 종료일을 YYYY-MM-DD 형식의 유효한 날짜로 입력하세요.');if(parseDate(contract.start)&&parseDate(contract.end)&&day(contract.start)>day(contract.end))errors.push('당해 계약 시작일이 종료일보다 늦습니다.');if(parseDate(contract.end)&&contract.end<RULES.effectiveDate)errors.push(`퇴직 시점이 ${RULES.effectiveDate} 이전입니다. 2027년 적용 기준용 계산기입니다.`);if(errors.length)return showErrors(errors);const currentDays=days(contract.start,contract.end);let currentWeighted=0;if(!$('#multiHours').checked){const h=Number($('#singleHours').value);if(!(h>0&&h<=40))errors.push('주 소정근로시간은 0 초과 40시간 이하로 입력하세요.');else currentWeighted=currentDays*h;}else{const ps=$$('.hour-entry').map(r=>({start:dateValue($('.hour-start',r)),end:dateValue($('.hour-end',r)),hours:Number($('.hour-value',r).value)})),valid=validatePeriods(ps,'근로시간 기간',errors),covered=new Set();valid.forEach((p,i)=>{if(!(p.hours>0&&p.hours<=40))errors.push(`근로시간 기간 ${i+1}: 주 소정근로시간은 0 초과 40시간 이하입니다.`);if(day(p.start)<day(contract.start)||day(p.end)>day(contract.end))errors.push(`근로시간 기간 ${i+1}: 당해 계약기간(${contract.start}~${contract.end}) 밖의 날짜가 있습니다.`);for(let d=day(p.start);d<=day(p.end);d++)covered.add(d);currentWeighted+=days(p.start,p.end)*p.hours;});if(covered.size!==currentDays)errors.push(`근로시간 기간이 당해 계약 전체 ${currentDays}일을 정확히 덮지 않습니다. 누락·중복·계약기간 밖 입력을 확인하세요.`);}const allPrevious=collectPrevious(),previous=allPrevious.filter(x=>x.sameOrg),excluded=allPrevious.some(x=>!x.sameOrg),validPrevious=validatePeriods(previous,'이전 근무 이력',errors);validPrevious.forEach((p,i)=>{if(!(p.hours>0&&p.hours<=40))errors.push(`이전 근무 이력 ${i+1}: 주 소정근로시간은 0 초과 40시간 이하입니다.`);if(!(p.paid>=0))errors.push(`이전 근무 이력 ${i+1}: 기지급액은 0원 이상이어야 합니다.`);if(overlaps(p,contract))errors.push(`이전 근무 이력 ${i+1}: 당해 계약기간과 겹칩니다.`);});if(errors.length)return showErrors(errors);const allForOverlap=[...validPrevious,contract].sort((a,b)=>day(a.start)-day(b.start));for(let i=1;i<allForOverlap.length;i++)if(overlaps(allForOverlap[i-1],allForOverlap[i]))errors.push('합산 대상 이전 근무 이력끼리 또는 당해 계약과 기간이 겹칩니다.');if(errors.length)return showErrors(errors);const prevDays=validPrevious.reduce((s,p)=>s+days(p.start,p.end),0),prevWeighted=validPrevious.reduce((s,p)=>s+days(p.start,p.end)*p.hours,0),totalDays=currentDays+prevDays,avgHours=(currentWeighted+prevWeighted)/totalDays,completedMonths=Math.floor(totalDays/30),tier=RULES.tiers.find(t=>completedMonths>=t.min&&completedMonths<=t.max)||(completedMonths>=11?RULES.tiers.at(-1):RULES.tiers[0]),prevPaid=validPrevious.reduce((s,p)=>s+p.paid,0);let gross,proration='';if(completedMonths<1&&prevDays===0){const divisor=daysInMonth(contract.end);gross=tier.amount*(currentDays/divisor)*(avgHours/40);proration=`1개월 미만 일할: ${currentDays}일 ÷ 퇴직월 ${divisor}일`;}else gross=tier.amount*(avgHours/40);const final=Math.max(0,Math.ceil(gross-prevPaid)),warnings=[];const all=[...validPrevious,contract].sort((a,b)=>day(a.start)-day(b.start));if(totalDays>=365)warnings.push('합산 실제 근무일수가 365일 이상입니다. 계속근로 1년 이상 및 퇴직금 지급 대상 여부를 반드시 검토하세요.');if(all.length&&day(contract.end)-day(all[0].start)+1>=365)warnings.push('최초 이력부터 당해 계약 종료일까지 달력상 1년 이상 경과했습니다. 계약 공백의 성격과 계속근로 여부를 확인하세요.');for(let i=1;i<all.length;i++){const gap=day(all[i].start)-day(all[i-1].end)-1;if(gap>0)warnings.push(`합산 이력 사이에 ${gap}일의 계약 공백이 있습니다(${all[i-1].end}~${all[i].start}).`);}if(excluded)warnings.push('동일 기관이 아닌 이전 이력은 합산 일수·기지급액에서 제외했습니다.');if(gross<prevPaid)warnings.push('기지급액이 이번 산정 총액보다 커 최종 지급액은 0원으로 처리했습니다.');lastResult={contract,currentDays,prevDays,totalDays,completedMonths,tier,avgHours,gross,prevPaid,final,proration,warnings,validPrevious,employeeName:$('#employeeName').value.trim(),jobTitle:$('#jobTitle').value.trim()};render(lastResult);}
+    function render(r){$('#resultDays').textContent=`${num(r.totalDays)}일`;$('#resultMonths').textContent=r.completedMonths<1?'1개월 미만':`${r.completedMonths}개월`;$('#resultHours').textContent=`${num(r.avgHours)}시간`;$('#resultAmount').textContent=won(r.final);const f=`평균 주 ${num(r.avgHours)}시간 ÷ 40시간`,h=r.proration?`${r.tier.label} 구간 ${won(r.tier.amount)} × (${r.proration}) × (${f})`:`${r.tier.label} 구간 ${won(r.tier.amount)} × (${f})`;$('#formulaText').textContent=`${h} − 기지급액 ${won(r.prevPaid)} = ${won(r.final)}`;$('#formulaSupplement').textContent=`지급구간 산정 기준: 합산 실제 근무일수 ${num(r.totalDays)}일 ÷ 30일 = ${r.completedMonths}개월(소수점 내림). 산정 총액은 ${won(r.gross)}이며, 기지급액 공제 후 최종 지급액은 원 단위 절상(Math.ceil) 처리했습니다.`;const rows=[['성명',r.employeeName||'미입력'],['직종',r.jobTitle||'미입력'],['당해 계약',`${r.contract.start} ~ ${r.contract.end} (${r.currentDays}일)`],['이전 동일기관 이력',r.validPrevious.length?r.validPrevious.map(p=>`${p.start}~${p.end} (${days(p.start,p.end)}일, 주 ${num(p.hours)}시간, 기지급 ${won(p.paid)})`).join('<br>'):'없음'],['기간 산정 기준','합산 실제 일수 ÷ 30일, 소수점 내림'],['적용 지급구간',`${r.tier.label} / ${won(r.tier.amount)} (주 40시간 기준)`],['평균 주 소정근로시간',`${num(r.avgHours)}시간`],['산정 총액',won(r.gross)],['기지급액 공제',won(r.prevPaid)],['최종 공정수당','원 단위 절상: '+won(r.final)]];$('#detailBody').innerHTML=rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');$('#resultWarnings').innerHTML=r.warnings.length?`<div class="alert warn" style="margin-bottom:15px"><strong>확인 필요</strong><ul>${r.warnings.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'<div class="alert success" style="margin-bottom:15px"><strong>기본 입력 검증을 통과했습니다.</strong> 최종 지급 전 기관 세부지침과 대상자 요건을 확인하세요.</div>';$('#summaryPanel').style.display='block';$('#summaryPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+    function plainResult(r){return['공정수당 사전산정 내역',`성명: ${r.employeeName||'미입력'}`,`직종: ${r.jobTitle||'미입력'}`,`당해 계약: ${r.contract.start} ~ ${r.contract.end} (${r.currentDays}일)`,`합산 실제 근무일수: ${r.totalDays}일`,`적용 개월 수: ${r.completedMonths<1?'1개월 미만':r.completedMonths+'개월'}`,`평균 주 소정근로시간: ${num(r.avgHours)}시간`,`적용 구간: ${r.tier.label} / ${won(r.tier.amount)}(40시간 기준)`,`산정 총액: ${won(r.gross)}`,`기지급액: ${won(r.prevPaid)}`,`최종 공정수당(원 단위 절상): ${won(r.final)}`,'산정 기준: 합산 실제 일수 ÷ 30일(소수점 내림)',...(r.warnings.length?['확인 필요: '+r.warnings.join(' / ')]:[])].join('\n');}async function copyResult(){if(!lastResult)return;const text=plainResult(lastResult);try{await navigator.clipboard.writeText(text);const b=$('#copyResult'),o=b.textContent;b.textContent='복사 완료';setTimeout(()=>b.textContent=o,1600);}catch{window.prompt('아래 내용을 복사하세요.',text);}}function csvEscape(v){const x=String(v??'');return /[",\n]/.test(x)?`"${x.replaceAll('"','""')}"`:x;}function downloadCsv(){if(!lastResult)return;const r=lastResult,rows=[['항목','내용'],['성명',r.employeeName],['직종',r.jobTitle],['당해 계약 시작일',r.contract.start],['당해 계약 종료일',r.contract.end],['당해 계약 일수',r.currentDays],['이전 동일기관 이력 일수',r.prevDays],['합산 실제 근무일수',r.totalDays],['적용 개월 수',r.completedMonths<1?'1개월 미만':r.completedMonths+'개월'],['평균 주 소정근로시간',num(r.avgHours)],['적용 구간',r.tier.label],['기준금액',r.tier.amount],['산정 총액',Math.ceil(r.gross)],['기지급액',r.prevPaid],['최종 공정수당(원 단위 절상)',r.final],['산정 기준','합산 실제 일수 ÷ 30일(소수점 내림)'],['확인 필요',r.warnings.join(' / ')]];const csv='\uFEFF'+rows.map(x=>x.map(csvEscape).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=`공정수당_사전산정_${r.contract.end}.csv`;a.click();URL.revokeObjectURL(a.href);}
+    ['#contractStartBox','#contractEndBox'].forEach(s=>bindDateGroup($(s)));$('#multiHours').addEventListener('change',()=>{syncPanels();if($('#multiHours').checked&&!$('.hour-entry'))addHourRow();});$('#hasPrevious').addEventListener('change',syncPanels);$('#addHourRow').addEventListener('click',()=>addHourRow());$('#addPreviousRow').addEventListener('click',()=>addPreviousCard());$('#calculateButton').addEventListener('click',calculate);$('#copyResult').addEventListener('click',copyResult);$('#downloadCsv').addEventListener('click',downloadCsv);$('#singleHours').addEventListener('input',updateBadges);
+  </script>
 </body>
 </html>
